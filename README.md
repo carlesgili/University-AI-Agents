@@ -16,6 +16,8 @@ This repository describes a teaching multi-agent ecosystem that absorbs that ope
 
 The architecture is institution-agnostic. It applies to any university or business school that runs intensive practical workshops — for example a 5-session university Google Ads workshop — without depending on one institution’s internal procedures.
 
+This personal multi-agent architecture is built and applied across Carles Gili’s university teaching in Barcelona (**ESRP – Universitat de Barcelona**, **La Salle**, and **Tecnocampus – Universitat Pompeu Fabra**). It is the lecturer’s personal operational system, not an official tool of any institution.
+
 ---
 
 ## 2. Ecosystem architecture
@@ -70,7 +72,45 @@ Pillar 1 owns the practice sandbox and the technical audit. Pillars 2, 3, and 4 
 
 ---
 
-## 3. Core operational workflows
+## 3. Multi-University Scalability & Anti-Bureaucracy Layer
+
+The same modular Grok Bot core is reused across university programmes. Each institution keeps its own adapter: IT restrictions, brand book, and classroom format. Academic administration stays separate from content production and grading.
+
+### Editorial and brand-book master-deck control
+
+On a second university master’s programme, the editorial layer runs an annual audit and fusion of corporate slides against the institutional brand book. It checks fonts and palette, inspects rendered screenshots for visual QA, and fact-checks figures on the web so invented statistics never enter the deck. Version control stays on a single master file: the latest live version is always downloaded from Drive before editing, so the lecturer’s manual edits are never overwritten, and the result is uploaded as a new version of the same shared file, with zero broken links. The same layer turns lecturer ideas into guided AI-assisted classroom practices, such as a CRM funnel setup, and retrieves exercise briefs and answer keys from a phone in the middle of class.
+
+### Academic bureaucracy and hybrid Smart Classroom operations
+
+A companion operations layer handles programme bureaucracy without taking over content or grading. When university IT policy blocks direct external connectors because of administrator approval or MFA, institutional mail moves through a secure email-forwarding pipeline into the connected mailbox. During a hybrid *Smart Classroom* session, the lecturer can troubleshoot from a phone: the layer queries the operational manuals received by email and returns actionable steps for connecting the videoconference to the classroom screen, granting co-host screen share, configuring PC audio, or checking attendance states. It also consolidates the operational rules of each programme and prepares post-class coordination drafts for the lecturer to review.
+
+```mermaid
+flowchart TD
+    P["Professor<br/>human leadership and final approval"]
+    CORE["Grok Bot modular core<br/>shared pillars, memory, and approval rules"]
+    P --> CORE
+
+    CORE --> A["University programme A"]
+    CORE --> B["University programme B"]
+
+    A --> A1["IT path allowed by the institution"]
+    A --> A2["Programme brand and classroom format"]
+
+    B --> B1["Secure email forwarding<br/>when IT blocks external connectors"]
+    B --> B2["Institutional brand book<br/>fonts, palette, and visual QA"]
+    B --> B3["Hybrid Smart Classroom<br/>mobile operational support"]
+
+    A1 --> R["Adapted operations<br/>drafts and verification"]
+    A2 --> R
+    B1 --> R
+    B2 --> R
+    B3 --> R
+    R --> P
+```
+
+---
+
+## 4. Core operational workflows
 
 ### Workflow 1. Curriculum renewal, visual QA, and silent LMS publishing
 
@@ -127,7 +167,27 @@ On machines with **16 GB RAM**, local voice synthesis and local transcription ar
 
 ---
 
-## 4. Human-in-the-loop governance
+## 5. Real Audiovisual Pipeline Examples
+
+These published videos and local clips show one common production engine running under two independent brand-profile layers, plus local-first lip-sync R&D with zero cloud credits.
+
+### Full YouTube videos: common engine, independent brand profiles
+
+| Brand layer | Video | Technical evidence |
+|---|---|---|
+| **Corporate Brand Layer (*Metacom Academy*)** | [![Concordancia de palabras clave en Google Ads: amplia, frase y exacta \| Metacom Academy](https://img.youtube.com/vi/B9kcerIlRkY/hqdefault.jpg)](https://youtu.be/B9kcerIlRkY)<br>[Concordancia de palabras clave en Google Ads: amplia, frase y exacta \| Metacom Academy](https://youtu.be/B9kcerIlRkY)<br>`2:43` · unlisted | 100% local `Qwen3-TTS` voice validated with `faster-whisper` (`-14 LUFS`). Selective intro and outro presenter animation. Real practice captures and `Python/Pillow` didactic slides at exact `25 fps`. |
+| **Personal Brand Layer (`@carlesgili`)** | [![Las fases del Inbound Marketing explicadas con ejemplos reales (de Google a embajador)](https://img.youtube.com/vi/OGar76rw14k/hqdefault.jpg)](https://youtu.be/OGar76rw14k)<br>[Las fases del Inbound Marketing explicadas con ejemplos reales (de Google a embajador) \| Carles Gili](https://youtu.be/OGar76rw14k)<br>`3:33` · public | Local `Qwen3-TTS` (`1.39%` WER) interleaved with ElevenLabs Sofía. Selective intro and outro `HeyGen Avatar 6 Turbo` lip-sync. Real web captures. Exact `25 fps` (`-16 LUFS`). |
+
+### Local-first lip-sync R&D clips
+
+Both clips run on CPU, use `0` cloud credits, last `6.16 s`, and play at `25 fps`. The voice is local `Qwen3-TTS`. The frames show only the virtual presenter on a neutral background.
+
+- [`assets/comparativa_nit_frontal.mp4`](assets/comparativa_nit_frontal.mp4) (`2400×800`, `1.3 MB`): side-by-side comparison of three local lip-sync approaches (`SadTalker 512`, `SadTalker + MuseTalk` combo, and `MuseTalk 1.5`) driven by local `Qwen3-TTS` voice. The clip also shows the original take beside those three results.
+- [`assets/mans_obertes_musetalk_detail.mp4`](assets/mans_obertes_musetalk_detail.mp4) (`864×1152`, `260 KB`): close-up `MuseTalk 1.5` test on an open-hands presenter pose.
+
+---
+
+## 6. Human-in-the-loop governance
 
 The professor remains the academic authority. Agents prepare reversible work. Irreversible, communicative, evaluative, or billable actions wait for explicit approval.
 
@@ -155,7 +215,7 @@ Privacy-first boundaries:
 
 ---
 
-## 5. Tools, stack, and privacy architecture
+## 7. Tools, stack, and privacy architecture
 
 - **Grok Bot** — bounded teaching agents, persistent course memory, reusable skills, and on-demand operation during intensive sessions.
 - **Google Workspace** — Drive, Slides, Sheets, Docs, and Gmail on the dedicated teaching account. Live files are the source of truth.
@@ -172,7 +232,7 @@ Privacy architecture follows the same split as the rest of the ecosystem. Course
 
 ---
 
-## 6. Current status and roadmap
+## 8. Current status and roadmap
 
 **In production today**
 

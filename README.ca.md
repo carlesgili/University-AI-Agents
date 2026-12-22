@@ -16,6 +16,8 @@ Aquest repositori descriu un ecosistema docent multi-agent que absorbeix aquesta
 
 L’arquitectura és independent de la institució. Serveix per a qualsevol universitat o escola de negocis que imparteixi tallers pràctics intensius — per exemple un taller universitari de Google Ads de 5 sessions — sense dependre dels procediments interns d’un centre concret.
 
+Aquesta arquitectura multi-agent personal es construeix i s’aplica a la docència universitària de Carles Gili a Barcelona (**ESRP – Universitat de Barcelona**, **La Salle** i **Tecnocampus – Universitat Pompeu Fabra**). És el sistema operatiu personal del docent, no una eina oficial de cap institució.
+
 ---
 
 ## 2. Arquitectura de l’ecosistema
@@ -70,7 +72,45 @@ El pilar 1 és el propietari de l’entorn de pràctiques i de l’auditoria tè
 
 ---
 
-## 3. Fluxos operatius principals
+## 3. Escalabilitat multiuniversitària i capa antiburocràcia
+
+El mateix nucli modular de Grok Bot es reutilitza entre programes universitaris. Cada institució conserva el seu adaptador: restriccions de TI, llibre d’estil i format d’aula. L’administració acadèmica es manté separada de la producció de continguts i de l’avaluació.
+
+### Control editorial i de la presentació màster segons el llibre d’estil
+
+En un segon programa universitari de màster, la capa editorial fa una auditoria i una fusió anuals de les diapositives corporatives contra el llibre d’estil institucional. Comprova tipografies i paleta, inspecciona captures renderitzades per al control visual i contrasta les xifres a la web perquè no hi entri cap estadística inventada. El control de versions es queda en un únic fitxer mestre: sempre es descarrega de Drive la darrera versió en directe abans d’editar, de manera que les edicions manuals del docent no se sobreescriuen, i el resultat es puja com a nova versió del mateix fitxer compartit, sense enllaços trencats. La mateixa capa converteix idees del docent en pràctiques d’aula guiades amb IA, com ara la configuració d’un embut de CRM, i recupera des del mòbil, en plena classe, els enunciats dels exercicis i les pautes de resposta.
+
+### Burocràcia acadèmica i operació de l’aula híbrida *Smart Classroom*
+
+Una capa operativa complementària cobreix la burocràcia del programa sense assumir els continguts ni l’avaluació. Quan la política de TI de la universitat bloqueja els connectors externs directes per aprovació d’administrador o MFA, el correu institucional passa per un pipeline segur de reenviament cap a la bústia connectada. Durant una sessió híbrida *Smart Classroom*, el docent pot resoldre incidències des del mòbil: la capa consulta els manuals operatius rebuts per correu i retorna passos accionables per connectar la videoconferència a la pantalla de l’aula, concedir el coamfitrió per compartir pantalla, configurar l’àudio del PC o comprovar els estats d’assistència. També consolida les regles operatives de cada programa i prepara esborranys de coordinació postclasse perquè el docent els revisi.
+
+```mermaid
+flowchart TD
+    P["Professor<br/>direcció humana i aprovació final"]
+    CORE["Nucli modular de Grok Bot<br/>pilars compartits, memòria i regles d'aprovació"]
+    P --> CORE
+
+    CORE --> A["Programa universitari A"]
+    CORE --> B["Programa universitari B"]
+
+    A --> A1["Via de TI permesa per la institució"]
+    A --> A2["Marca del programa i format d'aula"]
+
+    B --> B1["Reenviament segur de correu<br/>quan TI bloqueja connectors externs"]
+    B --> B2["Llibre d'estil institucional<br/>tipografies, paleta i control visual"]
+    B --> B3["Smart Classroom híbrida<br/>suport operatiu des del mòbil"]
+
+    A1 --> R["Operacions adaptades<br/>esborranys i verificació"]
+    A2 --> R
+    B1 --> R
+    B2 --> R
+    B3 --> R
+    R --> P
+```
+
+---
+
+## 4. Fluxos operatius principals
 
 ### Flux 1. Renovació del temari, control visual i publicació silenciosa a l’LMS
 
@@ -127,7 +167,27 @@ En màquines amb **16 GB de RAM**, la síntesi de veu local i la transcripció l
 
 ---
 
-## 4. Governança *human-in-the-loop*
+## 5. Exemples reals del pipeline audiovisual
+
+Aquests vídeos publicats i aquests clips locals mostren un motor comú de producció sota dues capes independents de perfil de marca, més R+D de lip-sync local-first amb zero crèdits al núvol.
+
+### Vídeos complets de YouTube: motor comú, perfils de marca independents
+
+| Capa de marca | Vídeo | Evidència tècnica |
+|---|---|---|
+| **Capa de marca corporativa (*Metacom Academy*)** | [![Concordancia de palabras clave en Google Ads: amplia, frase y exacta \| Metacom Academy](https://img.youtube.com/vi/B9kcerIlRkY/hqdefault.jpg)](https://youtu.be/B9kcerIlRkY)<br>[Concordancia de palabras clave en Google Ads: amplia, frase y exacta \| Metacom Academy](https://youtu.be/B9kcerIlRkY)<br>`2:43` · ocult | Veu `Qwen3-TTS` 100 % local validada amb `faster-whisper` (`-14 LUFS`). Animació selectiva del presentador a la introducció i al tancament. Captures reals de pràctiques i làmines didàctiques `Python/Pillow` a `25 fps` exactes. |
+| **Capa de marca personal (`@carlesgili`)** | [![Las fases del Inbound Marketing explicadas con ejemplos reales (de Google a embajador)](https://img.youtube.com/vi/OGar76rw14k/hqdefault.jpg)](https://youtu.be/OGar76rw14k)<br>[Las fases del Inbound Marketing explicadas con ejemplos reales (de Google a embajador) \| Carles Gili](https://youtu.be/OGar76rw14k)<br>`3:33` · públic | `Qwen3-TTS` local (`1,39 %` WER) intercalat amb Sofía d’ElevenLabs. Lip-sync selectiu `HeyGen Avatar 6 Turbo` a la introducció i al tancament. Captures web reals. `25 fps` exactes (`-16 LUFS`). |
+
+### Clips locals d’R+D de lip-sync
+
+Tots dos clips s’executen en CPU, fan servir `0` crèdits al núvol, duren `6,16 s` i es reprodueixen a `25 fps`. La veu és `Qwen3-TTS` local. Els fotogrames només mostren el presentador virtual sobre un fons neutre.
+
+- [`assets/comparativa_nit_frontal.mp4`](assets/comparativa_nit_frontal.mp4) (`2400×800`, `1,3 MB`): comparativa en paral·lel de tres enfocaments locals de lip-sync (`SadTalker 512`, combo `SadTalker + MuseTalk` i `MuseTalk 1.5`) impulsats per veu local `Qwen3-TTS`. El clip també mostra la presa original al costat d’aquests tres resultats.
+- [`assets/mans_obertes_musetalk_detail.mp4`](assets/mans_obertes_musetalk_detail.mp4) (`864×1152`, `260 KB`): prova de primer pla de `MuseTalk 1.5` sobre una posa del presentador amb les mans obertes.
+
+---
+
+## 6. Governança *human-in-the-loop*
 
 El professor continua sent l’autoritat acadèmica. Els agents preparen feina reversible. Les accions irreversibles, comunicatives, avaluadores o facturables esperen una aprovació explícita.
 
@@ -155,7 +215,7 @@ Límits de privadesa:
 
 ---
 
-## 5. Eines, stack i arquitectura de privadesa
+## 7. Eines, stack i arquitectura de privadesa
 
 - **Grok Bot** — agents docents acotats, memòria persistent del curs, skills reutilitzables i operació sota demanda durant les sessions intensives.
 - **Google Workspace** — Drive, Slides, Sheets, Docs i Gmail al compte docent dedicat. Els fitxers en directe són la font de veritat.
@@ -172,7 +232,7 @@ L’arquitectura de privadesa segueix la mateixa separació que la resta de l’
 
 ---
 
-## 6. Estat actual i full de ruta
+## 8. Estat actual i full de ruta
 
 **En producció avui**
 
